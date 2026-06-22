@@ -1,0 +1,226 @@
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+  
+  <div class="flex flex-col lg:flex-row gap-8">
+    
+    <!-- Filtros Laterais -->
+    <aside class="w-full lg:w-72 flex-shrink-0">
+      <div class="bg-white border border-border rounded-2xl p-6 shadow-sm sticky top-24">
+        
+        <div class="flex items-center justify-between border-b border-border pb-4 mb-6">
+          <h3 class="font-display font-bold text-base text-primary flex items-center gap-2">
+            <span class="material-symbols-outlined text-xl text-primary-light">filter_alt</span>
+            Filtrar Imóveis
+          </h3>
+          <a href="/imoveis" class="text-xs text-muted hover:text-primary-light hover:underline font-semibold">
+            Limpar
+          </a>
+        </div>
+
+        <form action="/imoveis" method="GET" class="space-y-6">
+          <!-- Busca por texto -->
+          <div class="space-y-2">
+            <label for="q" class="text-xs font-bold uppercase tracking-wider text-slate-700 block">Palavra-chave</label>
+            <div class="relative">
+              <input type="text" 
+                     name="q" 
+                     id="q" 
+                     value="<%= queryParams.q || '' %>" 
+                     placeholder="Ex: Pinheiros, piscina..."
+                     class="w-full border border-border rounded-xl pl-3 pr-8 py-2.5 text-xs text-primary focus:outline-none focus:ring-1 focus:ring-primary">
+              <span class="material-symbols-outlined text-slate-400 text-sm absolute right-3 top-3">search</span>
+            </div>
+          </div>
+
+          <!-- Intenção (Venda / Aluguel) -->
+          <div class="space-y-2">
+            <label class="text-xs font-bold uppercase tracking-wider text-slate-700 block">Intenção</label>
+            <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl">
+              <label class="cursor-pointer text-center text-xs py-1.5 rounded-lg font-semibold block transition <%= !queryParams.intent ? 'bg-primary text-white shadow-sm' : 'text-slate-600 hover:text-primary' %>">
+                <input type="radio" name="intent" value="" class="sr-only" <%= !queryParams.intent ? 'checked' : '' %> onchange="this.form.submit()">
+                Todos
+              </label>
+              <label class="cursor-pointer text-center text-xs py-1.5 rounded-lg font-semibold block transition <%= queryParams.intent === 'sale' ? 'bg-primary text-white shadow-sm' : 'text-slate-600 hover:text-primary' %>">
+                <input type="radio" name="intent" value="sale" class="sr-only" <%= queryParams.intent === 'sale' ? 'checked' : '' %> onchange="this.form.submit()">
+                Venda
+              </label>
+              <label class="cursor-pointer text-center text-xs py-1.5 rounded-lg font-semibold block transition <%= queryParams.intent === 'rent' ? 'bg-primary text-white shadow-sm' : 'text-slate-600 hover:text-primary' %>">
+                <input type="radio" name="intent" value="rent" class="sr-only" <%= queryParams.intent === 'rent' ? 'checked' : '' %> onchange="this.form.submit()">
+                Aluguel
+              </label>
+            </div>
+          </div>
+
+          <!-- Tipo de Imóvel -->
+          <div class="space-y-2">
+            <label for="type" class="text-xs font-bold uppercase tracking-wider text-slate-700 block">Tipo de Imóvel</label>
+            <select name="type" id="type" class="w-full border border-border rounded-xl px-3 py-2.5 text-xs text-primary focus:outline-none focus:ring-1 focus:ring-primary" onchange="this.form.submit()">
+              <option value="">Todos os Tipos</option>
+              <% types.forEach(t => { %>
+                <option value="<%= t.slug %>" <%= queryParams.type === t.slug ? 'selected' : '' %>><%= t.name %></option>
+              <% }) %>
+            </select>
+          </div>
+
+          <!-- Faixa de Preço (Min / Max) -->
+          <div class="space-y-2">
+            <label class="text-xs font-bold uppercase tracking-wider text-slate-700 block">Faixa de Preço (R$)</label>
+            <div class="grid grid-cols-2 gap-2">
+              <input type="number" 
+                     name="min_price" 
+                     placeholder="Min" 
+                     value="<%= queryParams.min_price || '' %>"
+                     class="w-full border border-border rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-primary">
+              <input type="number" 
+                     name="max_price" 
+                     placeholder="Max" 
+                     value="<%= queryParams.max_price || '' %>"
+                     class="w-full border border-border rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-primary">
+            </div>
+          </div>
+
+          <!-- Quartos e Vagas de Garagem -->
+          <div class="grid grid-cols-2 gap-3">
+            <div class="space-y-2">
+              <label for="bedrooms" class="text-[10px] font-bold uppercase tracking-wider text-slate-700 block">Quartos (Min)</label>
+              <select name="bedrooms" id="bedrooms" class="w-full border border-border rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-primary" onchange="this.form.submit()">
+                <option value="">Qualquer</option>
+                <option value="1" <%= queryParams.bedrooms === '1' ? 'selected' : '' %>>1+</option>
+                <option value="2" <%= queryParams.bedrooms === '2' ? 'selected' : '' %>>2+</option>
+                <option value="3" <%= queryParams.bedrooms === '3' ? 'selected' : '' %>>3+</option>
+                <option value="4" <%= queryParams.bedrooms === '4' ? 'selected' : '' %>>4+</option>
+              </select>
+            </div>
+            <div class="space-y-2">
+              <label for="parking" class="text-[10px] font-bold uppercase tracking-wider text-slate-700 block">Vagas (Min)</label>
+              <select name="parking" id="parking" class="w-full border border-border rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-primary" onchange="this.form.submit()">
+                <option value="">Qualquer</option>
+                <option value="1" <%= queryParams.parking === '1' ? 'selected' : '' %>>1+</option>
+                <option value="2" <%= queryParams.parking === '2' ? 'selected' : '' %>>2+</option>
+                <option value="3" <%= queryParams.parking === '3' ? 'selected' : '' %>>3+</option>
+                <option value="4" <%= queryParams.parking === '4' ? 'selected' : '' %>>4+</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Facilidades (Features) -->
+          <div class="space-y-2">
+            <label class="text-xs font-bold uppercase tracking-wider text-slate-700 block">Facilidades</label>
+            <div class="space-y-2 max-h-48 overflow-y-auto pr-1">
+              <% features.forEach(f => { 
+                const isChecked = queryParams.features 
+                  ? (Array.isArray(queryParams.features) 
+                      ? queryParams.features.includes(String(f.id)) 
+                      : String(queryParams.features) === String(f.id))
+                  : false;
+              %>
+                <label class="flex items-center text-xs text-slate-700 cursor-pointer font-medium hover:text-primary">
+                  <input type="checkbox" 
+                         name="features" 
+                         value="<%= f.id %>" 
+                         class="mr-2 rounded text-primary focus:ring-primary border-border"
+                         <%= isChecked ? 'checked' : '' %>
+                         onchange="this.form.submit()">
+                  <%= f.name %>
+                </label>
+              <% }) %>
+            </div>
+          </div>
+
+          <!-- Preserva Destaques se estiver vindo do link de destaques -->
+          <% if (queryParams.is_featured) { %>
+            <input type="hidden" name="is_featured" value="<%= queryParams.is_featured %>">
+          <% } %>
+
+          <button type="submit" class="w-full bg-primary hover:bg-slate-800 text-white font-bold py-3 rounded-xl text-xs transition duration-200 shadow-sm">
+            Aplicar Filtros
+          </button>
+        </form>
+
+      </div>
+    </aside>
+
+    <!-- Lista de Imóveis -->
+    <section class="flex-grow">
+      
+      <!-- Cabeçalho do Catálogo -->
+      <div class="bg-white border border-border p-6 rounded-2xl mb-8 flex flex-col sm:flex-row justify-between items-center gap-4 shadow-sm">
+        <div>
+          <span class="text-xs text-muted font-semibold">RESULTADO DA PESQUISA</span>
+          <h2 class="font-display font-extrabold text-lg text-primary mt-1">
+            Encontramos <span class="text-primary-light"><%= totalCount %></span> imóvel<%= totalCount !== 1 ? 'is' : '' %>
+          </h2>
+        </div>
+
+        <!-- Ordenação -->
+        <div class="flex items-center gap-2">
+          <label for="sort" class="text-xs text-slate-650 font-semibold flex-shrink-0">Ordenar por:</label>
+          <select name="sort" 
+                  id="sort" 
+                  class="border border-border bg-slate-50 rounded-xl px-3 py-2 text-xs text-primary focus:outline-none"
+                  onchange="const urlParams = new URLSearchParams(window.location.search); urlParams.set('sort', this.value); window.location.search = urlParams.toString();">
+            <option value="" <%= !queryParams.sort ? 'selected' : '' %>>Mais Recentes</option>
+            <option value="price_asc" <%= queryParams.sort === 'price_asc' ? 'selected' : '' %>>Menor Preço</option>
+            <option value="price_desc" <%= queryParams.sort === 'price_desc' ? 'selected' : '' %>>Maior Preço</option>
+            <option value="area_desc" <%= queryParams.sort === 'area_desc' ? 'selected' : '' %>>Maior Área M²</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Grid de Imóveis -->
+      <% if (properties && properties.length > 0) { %>
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+          <% properties.forEach(property => { %>
+            <%- include('../partials/product-card', { property }) %>
+          <% }) %>
+        </div>
+
+        <!-- Paginação -->
+        <% if (totalPages > 1) { %>
+          <div class="flex justify-center items-center gap-1.5 mt-12">
+            <!-- Anterior -->
+            <% if (currentPage > 1) { %>
+              <a href="?<%= new URLSearchParams({ ...queryParams, page: currentPage - 1 }).toString() %>" 
+                 class="p-2 border border-border bg-white text-primary hover:bg-slate-100 rounded-xl transition flex items-center" 
+                 aria-label="Página anterior">
+                <span class="material-symbols-outlined text-sm">chevron_left</span>
+              </a>
+            <% } %>
+
+            <!-- Páginas -->
+            <% for (let i = 1; i <= totalPages; i++) { %>
+              <a href="?<%= new URLSearchParams({ ...queryParams, page: i }).toString() %>" 
+                 class="px-4 py-2 border rounded-xl text-xs font-bold transition <%= currentPage === i ? 'bg-primary text-white border-primary' : 'bg-white text-slate-700 hover:bg-slate-100 border-border' %>">
+                <%= i %>
+              </a>
+            <% } %>
+
+            <!-- Próximo -->
+            <% if (currentPage < totalPages) { %>
+              <a href="?<%= new URLSearchParams({ ...queryParams, page: currentPage + 1 }).toString() %>" 
+                 class="p-2 border border-border bg-white text-primary hover:bg-slate-100 rounded-xl transition flex items-center" 
+                 aria-label="Página seguinte">
+                <span class="material-symbols-outlined text-sm">chevron_right</span>
+              </a>
+            <% } %>
+          </div>
+        <% } %>
+
+      <% } else { %>
+        <!-- Nenhum Imóvel Encontrado -->
+        <div class="bg-white border border-border rounded-2xl p-16 text-center shadow-sm">
+          <span class="material-symbols-outlined text-6xl text-slate-300 mb-4 select-none">sentiment_dissatisfied</span>
+          <h3 class="font-display font-extrabold text-lg text-primary">Nenhum imóvel corresponde aos filtros selecionados.</h3>
+          <p class="text-xs text-muted max-w-sm mx-auto mt-2 leading-relaxed">
+            Experimente reduzir os critérios de filtro ou pesquisar por outra palavra-chave para obter mais resultados.
+          </p>
+          <a href="/imoveis" class="inline-block bg-primary hover:bg-slate-800 text-white font-bold px-6 py-3 rounded-xl text-xs transition duration-200 mt-6 shadow-sm">
+            Ver Todos os Imóveis
+          </a>
+        </div>
+      <% } %>
+
+    </section>
+
+  </div>
+
+</div>

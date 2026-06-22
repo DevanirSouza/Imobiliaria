@@ -1,0 +1,81 @@
+<div class="max-w-md mx-auto my-16 px-4">
+  <div class="bg-white border border-border rounded-2xl shadow-xl p-8 space-y-6">
+    
+    <div class="text-center space-y-2">
+      <div class="bg-primary/5 text-primary-light p-3 rounded-full inline-flex items-center justify-center">
+        <span class="material-symbols-outlined text-3xl">person_add</span>
+      </div>
+      <h2 class="font-display font-extrabold text-2xl text-primary">Crie sua Conta Grátis</h2>
+      <p class="text-xs text-muted">Cadastre-se para favoritar imóveis e enviar propostas diretamente aos corretores.</p>
+    </div>
+
+    <!-- Mensagens de Erro de Validação -->
+    <% if (errors && errors.length > 0) { %>
+      <div class="bg-danger/10 border border-danger/20 text-danger text-xs p-4 rounded-xl space-y-1">
+        <% errors.forEach(err => { %>
+          <p class="flex items-center gap-1.5 font-semibold">
+            <span class="material-symbols-outlined text-sm">error</span>
+            <%= err.msg %>
+          </p>
+        <% }) %>
+      </div>
+    <% } %>
+
+    <form action="/register" method="POST" class="space-y-4">
+      
+      <div class="space-y-2">
+        <label for="name" class="text-xs font-bold uppercase tracking-wider text-slate-700 block">Nome Completo</label>
+        <input type="text" 
+               name="name" 
+               id="name" 
+               value="<%= formData.name || '' %>"
+               required 
+               class="w-full border border-border rounded-xl px-4 py-3 text-xs text-primary focus:outline-none focus:ring-1 focus:ring-primary"
+               placeholder="Ex: João da Silva">
+      </div>
+
+      <div class="space-y-2">
+        <label for="email" class="text-xs font-bold uppercase tracking-wider text-slate-700 block">Endereço de E-mail</label>
+        <input type="email" 
+               name="email" 
+               id="email" 
+               value="<%= formData.email || '' %>"
+               required 
+               class="w-full border border-border rounded-xl px-4 py-3 text-xs text-primary focus:outline-none focus:ring-1 focus:ring-primary"
+               placeholder="Ex: joao@email.com">
+      </div>
+
+      <div class="space-y-2">
+        <label for="phone" class="text-xs font-bold uppercase tracking-wider text-slate-700 block">Telefone / WhatsApp</label>
+        <input type="text" 
+               name="phone" 
+               id="phone" 
+               value="<%= formData.phone || '' %>"
+               required 
+               placeholder="Ex: (11) 99999-9999"
+               class="w-full border border-border rounded-xl px-4 py-3 text-xs text-primary focus:outline-none focus:ring-1 focus:ring-primary">
+      </div>
+
+      <div class="space-y-2">
+        <label for="password" class="text-xs font-bold uppercase tracking-wider text-slate-700 block">Senha de Acesso</label>
+        <input type="password" 
+               name="password" 
+               id="password" 
+               required 
+               class="w-full border border-border rounded-xl px-4 py-3 text-xs text-primary focus:outline-none focus:ring-1 focus:ring-primary"
+               placeholder="Mínimo 6 caracteres">
+      </div>
+
+      <button type="submit" class="w-full bg-primary hover:bg-slate-800 text-white font-extrabold py-3.5 rounded-xl text-xs tracking-wider uppercase transition shadow-md">
+        Cadastrar Nova Conta
+      </button>
+
+    </form>
+
+    <div class="border-t border-border pt-6 text-center text-xs text-slate-500">
+      Já possui acesso cadastrado? 
+      <a href="/login" class="text-primary-light font-bold hover:underline">Faça o login</a>
+    </div>
+
+  </div>
+</div>

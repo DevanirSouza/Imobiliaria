@@ -1,0 +1,605 @@
+<% 
+  const formattedPrice = formatCurrency(property.price);
+  const images = property.images && property.images.length > 0 
+    ? property.images 
+    : [`https://picsum.photos/seed/property-${property.id}/1200/800`];
+%>
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+  <!-- Breadcrumb -->
+  <nav class="flex mb-8 text-xs font-semibold text-muted" aria-label="Breadcrumb">
+    <ol class="inline-flex items-center space-x-1 md:space-x-3">
+      <li><a href="/" class="hover:text-primary transition">Início</a></li>
+      <li><span class="mx-1">/</span></li>
+      <li><a href="/imoveis" class="hover:text-primary transition">Imóveis</a></li>
+      <li><span class="mx-1">/</span></li>
+      <li class="text-primary truncate" aria-current="page"><%= property.title %></li>
+    </ol>
+  </nav>
+
+  <!-- Cabeçalho do Imóvel -->
+  <div class="flex flex-col md:flex-row justify-between items-start gap-4 mb-8">
+    <div class="space-y-2">
+      <div class="flex flex-wrap gap-2 items-center">
+        <span class="text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-primary-light px-3 py-1 rounded-full border border-border">
+          <%= property.type ? property.type.name : 'Imóvel' %>
+        </span>
+        <span class="text-[10px] font-bold uppercase tracking-wider bg-accent text-primary px-3 py-1 rounded-full">
+          <%= property.intent === 'sale' ? 'Venda' : 'Aluguel' %>
+        </span>
+      </div>
+      <h2 class="font-display font-extrabold text-2xl md:text-3xl text-primary leading-tight"><%= property.title %></h2>
+      <p class="text-xs text-muted flex items-center">
+        <span class="material-symbols-outlined text-sm mr-1">location_on</span>
+        <%= property.address_street %>, <%= property.address_number %> - <%= property.address_neighborhood %>, <%= property.address_city %> - <%= property.address_state %>
+      </p>
+    </div>
+    
+    <!-- Preço -->
+    <div class="text-left md:text-right">
+      <span class="text-xs text-muted uppercase font-bold tracking-wider block">Valor total</span>
+      <strong class="font-display text-2xl md:text-3xl font-extrabold text-primary">
+        <%= formattedPrice %>
+        <% if (property.intent === 'rent') { %>
+          <span class="text-sm font-normal text-muted">/mês</span>
+        <% } %>
+      </strong>
+      <div class="flex gap-4 text-xs text-slate-500 mt-1 font-semibold">
+        <% if (property.condo_fee > 0) { %>
+          <span>Condomínio: <%= formatCurrency(property.condo_fee) %></span>
+        <% } %>
+        <% if (property.iptu > 0) { %>
+          <span>IPTU: <%= formatCurrency(property.iptu) %></span>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    
+    <!-- Lado Esquerdo: Imagens, Descrição, Simulação -->
+    <div class="lg:col-span-2 space-y-8">
+      
+      <!-- Galeria de Imagens -->
+      <div class="space-y-3">
+        <div class="relative rounded-2xl overflow-hidden aspect-[3/2] border border-border bg-slate-100 group shadow-sm">
+          <img id="main-gallery-image" 
+               src="<%= images[0] %>" 
+               alt="<%= property.title %>" 
+               class="w-full h-full object-cover transition-transform duration-300 origin-center cursor-zoom-in"
+               onclick="this.classList.toggle('scale-150')">
+          
+          <!-- Selo CRO - Urgência -->
+          <div class="absolute bottom-4 left-4 bg-primary/95 text-white backdrop-blur-md px-4 py-2.5 rounded-xl border border-white/10 shadow-lg text-[10px] md:text-xs font-semibold flex items-center space-x-2">
+            <span class="material-symbols-outlined text-accent text-sm animate-pulse">local_fire_department</span>
+            <span>Oportunidade Termina em: <strong id="urgency-timer" class="font-mono text-accent">23:59:59</strong></span>
+          </div>
+
+          <!-- Social Proof Badge -->
+          <div class="absolute top-4 left-4 bg-white/90 text-primary backdrop-blur-md px-4 py-2 rounded-xl border border-border shadow-md text-xs font-semibold flex items-center space-x-2">
+            <span class="material-symbols-outlined text-red-500 text-sm">visibility</span>
+            <span><%= socialProofSeed %> pessoas visualizaram nas últimas 24h</span>
+          </div>
+        </div>
+
+        <!-- Thumbnails -->
+        <% if (images.length > 1) { %>
+          <div class="grid grid-cols-5 gap-2.5">
+            <% images.forEach((img, idx) => { %>
+              <button onclick="document.getElementById('main-gallery-image').src = '<%= img %>';" 
+                      class="aspect-[3/2] rounded-xl overflow-hidden border border-border hover:border-primary focus:border-primary transition bg-slate-50">
+                <img src="<%= img %>" alt="Thumbnail <%= idx + 1 %>" class="w-full h-full object-cover">
+              </button>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+
+      <!-- Detalhes Físicos / Ficha Técnica -->
+      <div class="bg-white border border-border p-6 rounded-2xl shadow-sm">
+        <h3 class="font-display font-bold text-base text-primary mb-6 flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary-light">analytics</span>
+          Ficha Técnica
+        </h3>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-xs text-slate-700">
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 flex items-center gap-3">
+            <span class="material-symbols-outlined text-primary-light text-2xl">square_foot</span>
+            <div>
+              <p class="text-[10px] text-muted font-bold uppercase">Área Útil</p>
+              <p class="font-bold text-sm"><%= property.area_useful %> m²</p>
+            </div>
+          </div>
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 flex items-center gap-3">
+            <span class="material-symbols-outlined text-primary-light text-2xl">bed</span>
+            <div>
+              <p class="text-[10px] text-muted font-bold uppercase">Dormitórios</p>
+              <p class="font-bold text-sm"><%= property.bedrooms %> Quartos</p>
+            </div>
+          </div>
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 flex items-center gap-3">
+            <span class="material-symbols-outlined text-primary-light text-2xl">meeting_room</span>
+            <div>
+              <p class="text-[10px] text-muted font-bold uppercase">Suítes</p>
+              <p class="font-bold text-sm"><%= property.suites %> Suítes</p>
+            </div>
+          </div>
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 flex items-center gap-3">
+            <span class="material-symbols-outlined text-primary-light text-2xl">directions_car</span>
+            <div>
+              <p class="text-[10px] text-muted font-bold uppercase">Garagens</p>
+              <p class="font-bold text-sm"><%= property.parking_spaces %> Vagas</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Descrição -->
+      <div class="space-y-4">
+        <h3 class="font-display font-bold text-base text-primary border-b border-border pb-3">Sobre o Imóvel</h3>
+        <p class="text-xs text-slate-650 leading-relaxed whitespace-pre-line">
+          <%= property.description %>
+        </p>
+      </div>
+
+      <!-- Facilidades (Features) -->
+      <% if (property.features && property.features.length > 0) { %>
+        <div class="space-y-4">
+          <h3 class="font-display font-bold text-base text-primary border-b border-border pb-3">Facilidades do Condomínio / Imóvel</h3>
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+            <% property.features.forEach(f => { %>
+              <div class="flex items-center space-x-2 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-100 rounded-xl px-4 py-3">
+                <span class="material-symbols-outlined text-primary-light text-lg">check_circle</span>
+                <span><%= f.name %></span>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+      <% } %>
+
+      <!-- Simulador de Financiamento Dinâmico -->
+      <% if (property.intent === 'sale') { %>
+        <div class="bg-white border border-border p-6 rounded-2xl shadow-sm">
+          <h3 class="font-display font-bold text-base text-primary mb-6 flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary-light">calculate</span>
+            Simulador de Financiamento
+          </h3>
+          
+          <form id="finance-sim-form" class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+            <input type="hidden" name="price" value="<%= property.price %>">
+            
+            <div class="space-y-2">
+              <label class="text-[10px] font-bold uppercase tracking-wider text-slate-700 block">Entrada Mínima (R$)</label>
+              <input type="number" 
+                     name="down_payment" 
+                     value="<%= (property.price * 0.20).toFixed(0) %>" 
+                     min="<%= (property.price * 0.20).toFixed(0) %>" 
+                     class="w-full border border-border rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:ring-1 focus:ring-primary">
+            </div>
+
+            <div class="space-y-2">
+              <label class="text-[10px] font-bold uppercase tracking-wider text-slate-700 block">Juros Anuais (%)</label>
+              <input type="number" 
+                     step="0.1" 
+                     name="interest_rate" 
+                     value="9.8" 
+                     class="w-full border border-border rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:ring-1 focus:ring-primary">
+            </div>
+
+            <div class="space-y-2">
+              <label class="text-[10px] font-bold uppercase tracking-wider text-slate-700 block">Prazo (Meses)</label>
+              <select name="term" class="w-full border border-border rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:ring-1 focus:ring-primary">
+                <option value="360" selected>360 Meses (30 anos)</option>
+                <option value="240">240 Meses (20 anos)</option>
+                <option value="180">180 Meses (15 anos)</option>
+                <option value="120">120 Meses (10 anos)</option>
+              </select>
+            </div>
+
+            <div class="space-y-2">
+              <label class="text-[10px] font-bold uppercase tracking-wider text-slate-700 block">Amortização</label>
+              <select name="system" class="w-full border border-border rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:ring-1 focus:ring-primary">
+                <option value="SAC" selected>Tabela SAC (Parcela decrescente)</option>
+                <option value="PRICE">Tabela PRICE (Parcelas fixas)</option>
+              </select>
+            </div>
+            
+            <div class="md:col-span-4 mt-2">
+              <button type="submit" class="w-full bg-primary hover:bg-slate-800 text-white font-bold py-3.5 rounded-xl text-xs transition shadow-md">
+                Calcular Financiamento
+              </button>
+            </div>
+          </form>
+
+          <!-- Resultados do Simulador -->
+          <div id="simulation-results" class="hidden mt-6 bg-slate-50 border border-slate-100 rounded-xl p-5 space-y-4">
+            <h4 class="font-display font-bold text-xs text-primary uppercase tracking-wider border-b border-slate-200 pb-2">Resultado da Simulação</h4>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs">
+              <div>
+                <p class="text-slate-500 text-[10px] uppercase font-bold">Valor Financiado</p>
+                <p id="sim-financed" class="font-bold text-sm text-primary"></p>
+              </div>
+              <div>
+                <p class="text-slate-500 text-[10px] uppercase font-bold">Primeira Parcela</p>
+                <p id="sim-first-payment" class="font-bold text-sm text-primary"></p>
+              </div>
+              <div>
+                <p class="text-slate-500 text-[10px] uppercase font-bold">Última Parcela</p>
+                <p id="sim-last-payment" class="font-bold text-sm text-primary"></p>
+              </div>
+              <div>
+                <p class="text-slate-500 text-[10px] uppercase font-bold">Total Pago de Juros</p>
+                <p id="sim-total-interest" class="font-bold text-sm text-amber-600"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% } %>
+
+    </div>
+
+    <!-- Lado Direito: Formulário de Contato, Corretor e Visita -->
+    <div class="space-y-6">
+      
+      <!-- Card do Corretor -->
+      <% if (property.broker) { %>
+        <div class="bg-white border border-border rounded-2xl p-6 shadow-sm text-center space-y-4">
+          <img class="h-20 w-20 rounded-full object-cover border-2 border-primary-light mx-auto" 
+               src="<%= property.broker.avatar_url ? property.broker.avatar_url : 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&h=200&fit=crop' %>" 
+               alt="<%= property.broker.name %>">
+          <div>
+            <h4 class="font-display font-extrabold text-base text-primary"><%= property.broker.name %></h4>
+            <span class="text-[10px] text-muted uppercase font-bold tracking-wider">Corretor Especialista</span>
+          </div>
+          
+          <div class="pt-4 border-t border-border flex flex-col gap-2">
+            <a href="tel:<%= property.broker.phone %>" class="bg-slate-100 hover:bg-slate-200 text-primary text-xs font-bold py-2.5 rounded-xl transition flex items-center justify-center gap-2">
+              <span class="material-symbols-outlined text-base">phone</span>
+              <%= property.broker.phone %>
+            </a>
+            <a href="https://wa.me/55<%= property.broker.phone.replace(/\D/g, '') %>?text=Olá, tenho interesse no imóvel <%= property.title %> (Slug: <%= property.slug %>)." 
+               target="_blank"
+               class="bg-[#25D366] hover:bg-[#128C7E] text-white text-xs font-bold py-2.5 rounded-xl transition flex items-center justify-center gap-2">
+              <!-- Whatsapp Icon -->
+              Falar no WhatsApp
+            </a>
+          </div>
+        </div>
+      <% } %>
+
+      <!-- Formulários de Contato (Lead e Agendamento) -->
+      <div class="bg-white border border-border rounded-2xl overflow-hidden shadow-sm">
+        
+        <!-- Tabs para trocar entre Contato/Proposta e Agendar Visita -->
+        <div class="flex border-b border-border text-center text-xs font-bold bg-slate-50">
+          <button id="tab-lead-trigger" class="flex-grow py-4 border-b-2 border-primary text-primary transition focus:outline-none">
+            Proposta / Contato
+          </button>
+          <button id="tab-schedule-trigger" class="flex-grow py-4 border-b-2 border-transparent text-slate-500 hover:text-primary transition focus:outline-none">
+            Agendar Visita
+          </button>
+        </div>
+
+        <!-- Conteúdo das Tabs -->
+        <div class="p-6">
+          
+          <!-- Formulário 1: Lead/Proposta -->
+          <form id="lead-form" class="space-y-4">
+            <input type="hidden" name="type" id="lead-type" value="contact">
+
+            <!-- Toggle de Proposta Financeira -->
+            <div class="flex gap-2 p-1 bg-slate-100 rounded-xl mb-4">
+              <button type="button" id="btn-toggle-contact" class="flex-grow text-center text-[10px] uppercase font-bold py-2 rounded-lg transition bg-white text-primary shadow-sm">
+                Apenas Contato
+              </button>
+              <button type="button" id="btn-toggle-proposal" class="flex-grow text-center text-[10px] uppercase font-bold py-2 rounded-lg transition text-slate-500 hover:text-primary">
+                Enviar Proposta
+              </button>
+            </div>
+
+            <!-- Campo Valor da Proposta (Escondido por padrão) -->
+            <div id="proposal-value-container" class="hidden space-y-2">
+              <label for="value_proposal" class="text-xs font-bold uppercase tracking-wider text-slate-700 block">Valor da Proposta Comercial (R$)</label>
+              <input type="text" 
+                     name="value_proposal" 
+                     id="value_proposal" 
+                     placeholder="Ex: R$ 1.250.000,00"
+                     class="w-full border border-border rounded-xl px-3 py-2.5 text-xs text-primary focus:outline-none focus:ring-1 focus:ring-primary font-bold">
+            </div>
+
+            <div class="space-y-2">
+              <label for="lead-name" class="text-xs font-bold uppercase tracking-wider text-slate-700 block">Seu Nome</label>
+              <input type="text" 
+                     name="name" 
+                     id="lead-name" 
+                     required 
+                     class="w-full border border-border rounded-xl px-3 py-2.5 text-xs text-primary focus:outline-none focus:ring-1 focus:ring-primary">
+            </div>
+
+            <div class="space-y-2">
+              <label for="lead-email" class="text-xs font-bold uppercase tracking-wider text-slate-700 block">E-mail</label>
+              <input type="email" 
+                     name="email" 
+                     id="lead-email" 
+                     required 
+                     class="w-full border border-border rounded-xl px-3 py-2.5 text-xs text-primary focus:outline-none focus:ring-1 focus:ring-primary">
+            </div>
+
+            <div class="space-y-2">
+              <label for="lead-phone" class="text-xs font-bold uppercase tracking-wider text-slate-700 block">Telefone/WhatsApp</label>
+              <input type="text" 
+                     name="phone" 
+                     id="lead-phone" 
+                     placeholder="(11) 99999-9999" 
+                     required 
+                     class="w-full border border-border rounded-xl px-3 py-2.5 text-xs text-primary focus:outline-none focus:ring-1 focus:ring-primary">
+            </div>
+
+            <div class="space-y-2">
+              <label for="lead-message" class="text-xs font-bold uppercase tracking-wider text-slate-700 block">Mensagem</label>
+              <textarea name="message" 
+                        id="lead-message" 
+                        rows="4" 
+                        required 
+                        class="w-full border border-border rounded-xl px-3 py-2.5 text-xs text-primary focus:outline-none focus:ring-1 focus:ring-primary">Olá, tenho interesse neste imóvel e gostaria de obter mais informações.</textarea>
+            </div>
+
+            <button type="submit" class="w-full bg-primary hover:bg-slate-800 text-white font-bold py-3.5 rounded-xl text-xs transition shadow-md">
+              Enviar Mensagem
+            </button>
+          </form>
+
+          <!-- Formulário 2: Agendamento (Escondido por padrão) -->
+          <form id="schedule-form" class="space-y-4 hidden">
+            <input type="hidden" name="property_id" value="<%= property.id %>">
+            
+            <div class="space-y-2">
+              <label for="sch-date" class="text-xs font-bold uppercase tracking-wider text-slate-700 block">Data de Visita</label>
+              <input type="date" 
+                     name="appointment_date" 
+                     id="sch-date" 
+                     required 
+                     class="w-full border border-border rounded-xl px-3 py-2.5 text-xs text-primary focus:outline-none focus:ring-1 focus:ring-primary">
+            </div>
+
+            <div class="space-y-2">
+              <label for="sch-time" class="text-xs font-bold uppercase tracking-wider text-slate-700 block">Horário de Visita</label>
+              <input type="time" 
+                     name="appointment_time" 
+                     id="sch-time" 
+                     required 
+                     class="w-full border border-border rounded-xl px-3 py-2.5 text-xs text-primary focus:outline-none focus:ring-1 focus:ring-primary">
+            </div>
+
+            <div class="space-y-2">
+              <label for="sch-name" class="text-xs font-bold uppercase tracking-wider text-slate-700 block">Seu Nome</label>
+              <input type="text" 
+                     name="name" 
+                     id="sch-name" 
+                     required 
+                     class="w-full border border-border rounded-xl px-3 py-2.5 text-xs text-primary focus:outline-none focus:ring-1 focus:ring-primary">
+            </div>
+
+            <div class="space-y-2">
+              <label for="sch-email" class="text-xs font-bold uppercase tracking-wider text-slate-700 block">E-mail</label>
+              <input type="email" 
+                     name="email" 
+                     id="sch-email" 
+                     required 
+                     class="w-full border border-border rounded-xl px-3 py-2.5 text-xs text-primary focus:outline-none focus:ring-1 focus:ring-primary">
+            </div>
+
+            <div class="space-y-2">
+              <label for="sch-phone" class="text-xs font-bold uppercase tracking-wider text-slate-700 block">Telefone/WhatsApp</label>
+              <input type="text" 
+                     name="phone" 
+                     id="sch-phone" 
+                     placeholder="(11) 99999-9999" 
+                     required 
+                     class="w-full border border-border rounded-xl px-3 py-2.5 text-xs text-primary focus:outline-none focus:ring-1 focus:ring-primary">
+            </div>
+
+            <button type="submit" class="w-full bg-primary hover:bg-slate-800 text-white font-bold py-3.5 rounded-xl text-xs transition shadow-md">
+              Solicitar Agendamento
+            </button>
+          </form>
+
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Imóveis Relacionados -->
+  <% if (relatedProperties && relatedProperties.length > 0) { %>
+    <section class="mt-20 border-t border-border pt-16">
+      <h3 class="font-display font-extrabold text-xl text-primary mb-8">Outros Imóveis que você pode gostar</h3>
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <% relatedProperties.forEach(prop => { %>
+          <%- include('../partials/product-card', { property: prop }) %>
+        <% }) %>
+      </div>
+    </section>
+  <% } %>
+
+</div>
+
+<!-- Sticky Bar Mobile (CRO) -->
+<div class="fixed bottom-0 inset-x-0 bg-white border-t border-border p-4 z-40 md:hidden flex justify-between items-center shadow-lg">
+  <div>
+    <span class="text-[10px] text-muted uppercase font-bold">Valor</span>
+    <p class="font-display font-extrabold text-base text-primary"><%= formattedPrice %></p>
+  </div>
+  <button onclick="document.getElementById('lead-form').scrollIntoView({ behavior: 'smooth' })" class="bg-primary hover:bg-slate-800 text-white font-bold px-6 py-3 rounded-xl text-xs transition shadow-md">
+    Contatar Corretor
+  </button>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // 1. Controle de abas do formulário lateral (Contato / Agendamento)
+    const tabLead = document.getElementById('tab-lead-trigger');
+    const tabSchedule = document.getElementById('tab-schedule-trigger');
+    const formLead = document.getElementById('lead-form');
+    const formSchedule = document.getElementById('schedule-form');
+
+    tabLead.addEventListener('click', () => {
+      tabLead.classList.add('border-primary', 'text-primary');
+      tabLead.classList.remove('border-transparent', 'text-slate-500');
+      tabSchedule.classList.remove('border-primary', 'text-primary');
+      tabSchedule.classList.add('border-transparent', 'text-slate-500');
+      formLead.classList.remove('hidden');
+      formSchedule.classList.add('hidden');
+    });
+
+    tabSchedule.addEventListener('click', () => {
+      tabSchedule.classList.add('border-primary', 'text-primary');
+      tabSchedule.classList.remove('border-transparent', 'text-slate-500');
+      tabLead.classList.remove('border-primary', 'text-primary');
+      tabLead.classList.add('border-transparent', 'text-slate-500');
+      formSchedule.classList.remove('hidden');
+      formLead.classList.add('hidden');
+    });
+
+    // 2. Controle de tipo de lead (Apenas contato vs Proposta)
+    const btnContact = document.getElementById('btn-toggle-contact');
+    const btnProposal = document.getElementById('btn-toggle-proposal');
+    const proposalContainer = document.getElementById('proposal-value-container');
+    const leadTypeInput = document.getElementById('lead-type');
+
+    btnContact.addEventListener('click', () => {
+      btnContact.classList.add('bg-white', 'text-primary', 'shadow-sm');
+      btnContact.classList.remove('text-slate-500');
+      btnProposal.classList.remove('bg-white', 'text-primary', 'shadow-sm');
+      btnProposal.classList.add('text-slate-500');
+      proposalContainer.classList.add('hidden');
+      leadTypeInput.value = 'contact';
+    });
+
+    btnProposal.addEventListener('click', () => {
+      btnProposal.classList.add('bg-white', 'text-primary', 'shadow-sm');
+      btnProposal.classList.remove('text-slate-500');
+      btnContact.classList.remove('bg-white', 'text-primary', 'shadow-sm');
+      btnContact.classList.add('text-slate-500');
+      proposalContainer.classList.remove('hidden');
+      leadTypeInput.value = 'proposal';
+    });
+
+    // 3. Submissão de Lead (AJAX)
+    formLead.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(formLead);
+      const data = Object.fromEntries(formData.entries());
+
+      try {
+        const res = await fetch(window.location.pathname + '/lead', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        const result = await res.json();
+        
+        if (result.success) {
+          alert(result.message);
+          formLead.reset();
+        } else {
+          alert(result.message || 'Erro ao registrar contato.');
+        }
+      } catch (err) {
+        alert('Erro ao enviar mensagem.');
+      }
+    });
+
+    // 4. Submissão de Agendamento (AJAX)
+    formSchedule.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(formSchedule);
+      const data = Object.fromEntries(formData.entries());
+
+      try {
+        const res = await fetch(window.location.pathname + '/schedule', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        const result = await res.json();
+        
+        if (result.success) {
+          alert(result.message);
+          formSchedule.reset();
+        } else {
+          alert(result.message || 'Erro ao agendar visita.');
+        }
+      } catch (err) {
+        alert('Erro de conexão ao agendar visita.');
+      }
+    });
+
+    // 5. Simulação de Financiamento (AJAX)
+    const simForm = document.getElementById('finance-sim-form');
+    const simResults = document.getElementById('simulation-results');
+    if (simForm) {
+      simForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = new FormData(simForm);
+        const data = Object.fromEntries(formData.entries());
+
+        try {
+          const res = await fetch('/api/finance/simulate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+          });
+          const result = await res.json();
+
+          if (result.success) {
+            document.getElementById('sim-financed').textContent = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(result.data.financedAmount);
+            document.getElementById('sim-first-payment').textContent = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(result.data.firstInstallment);
+            document.getElementById('sim-last-payment').textContent = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(result.data.lastInstallment);
+            document.getElementById('sim-total-interest').textContent = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(result.data.totalInterest);
+            simResults.classList.remove('hidden');
+          } else {
+            alert(result.message);
+          }
+        } catch (err) {
+          alert('Erro de conexão ao realizar simulação.');
+        }
+      });
+    }
+
+    // 6. Contador de Urgência (Reset a cada 24h por IP/localStorage)
+    const timerElement = document.getElementById('urgency-timer');
+    if (timerElement) {
+      let endTime = localStorage.getItem('timer_end_time');
+      
+      if (!endTime) {
+        endTime = Date.now() + 24 * 60 * 60 * 1000;
+        localStorage.setItem('timer_end_time', endTime);
+      } else {
+        endTime = parseInt(endTime, 10);
+        if (endTime < Date.now()) {
+          endTime = Date.now() + 24 * 60 * 60 * 1000;
+          localStorage.setItem('timer_end_time', endTime);
+        }
+      }
+
+      const updateTimer = () => {
+        const timeLeft = endTime - Date.now();
+        if (timeLeft <= 0) {
+          timerElement.textContent = "00:00:00";
+          return;
+        }
+
+        const hours = Math.floor(timeLeft / (60 * 60 * 1000));
+        const minutes = Math.floor((timeLeft % (60 * 60 * 1000)) / (60 * 1000));
+        const seconds = Math.floor((timeLeft % (60 * 1000)) / 1000);
+
+        const format = (num) => String(num).padStart(2, '0');
+        timerElement.textContent = `${format(hours)}:${format(minutes)}:${format(seconds)}`;
+      };
+
+      updateTimer();
+      setInterval(updateTimer, 1000);
+    }
+  });
+</script>

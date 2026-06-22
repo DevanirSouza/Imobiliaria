@@ -1,0 +1,196 @@
+<!-- HERO SECTION -->
+<section class="relative bg-primary text-white py-24 md:py-32 overflow-hidden flex items-center">
+  <!-- Imagem de Fundo Desfocada com Opacidade -->
+  <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1600')] bg-cover bg-center opacity-25 mix-blend-overlay"></div>
+  <div class="absolute inset-0 bg-gradient-to-t from-primary via-primary/80 to-transparent"></div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center space-y-8">
+    <span class="inline-flex items-center gap-1.5 bg-slate-800 border border-slate-700 text-accent font-semibold px-4 py-2 rounded-full text-xs tracking-wider uppercase shadow-md animate-pulse">
+      <span class="material-symbols-outlined text-sm">workspace_premium</span>
+      PORTAL IMOBILIÁRIO DE ALTO PADRÃO
+    </span>
+    
+    <h1 class="font-display font-extrabold text-4xl md:text-6xl tracking-tight leading-tight max-w-4xl mx-auto">
+      Encontre o Imóvel Ideal para o seu <span class="bg-gradient-to-r from-accent to-amber-500 bg-clip-text text-transparent">Próximo Capítulo</span>
+    </h1>
+    
+    <p class="text-sm md:text-base text-slate-350 max-w-2xl mx-auto leading-relaxed">
+      Curadoria exclusiva de casas em condomínio, apartamentos de luxo, coberturas triplex e salas comerciais prontas para o seu negócio.
+    </p>
+
+    <!-- Barra de Busca Instantânea com Autocomplete -->
+    <div class="max-w-3xl mx-auto bg-white/10 backdrop-blur-md p-3 rounded-2xl border border-white/20 shadow-2xl mt-4">
+      <form action="/imoveis" method="GET" class="flex flex-col sm:flex-row gap-2 relative">
+        <div class="flex-grow flex items-center bg-white rounded-xl px-4 border border-border">
+          <span class="material-symbols-outlined text-slate-400 mr-2">search</span>
+          <input type="text" 
+                 name="q" 
+                 id="search-input" 
+                 placeholder="Digite um bairro, cidade ou código do imóvel..." 
+                 class="w-full py-3.5 text-sm text-primary focus:outline-none placeholder-slate-400"
+                 autocomplete="off">
+          
+          <!-- Botão de Limpar Busca -->
+          <button type="button" id="clear-search-btn" class="hidden text-slate-400 hover:text-primary">
+            <span class="material-symbols-outlined text-lg">close</span>
+          </button>
+        </div>
+
+        <!-- Autocomplete Dropdown List -->
+        <div id="autocomplete-results" class="absolute left-0 right-0 top-16 bg-white border border-border shadow-2xl rounded-xl hidden text-left overflow-hidden z-50 divide-y divide-slate-100 max-h-60 overflow-y-auto">
+          <!-- Injetado por JS -->
+        </div>
+
+        <button type="submit" class="bg-accent hover:bg-amber-600 text-primary font-extrabold px-8 py-3.5 rounded-xl text-sm transition duration-200 shadow-md">
+          Buscar
+        </button>
+      </form>
+    </div>
+
+    <!-- Gatilhos Mentais Rápidos -->
+    <div class="flex flex-wrap justify-center gap-8 pt-6 text-xs text-slate-300">
+      <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-accent text-sm">check_circle</span> Segurança CRECI ativo</span>
+      <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-accent text-sm">check_circle</span> 100% Imóveis verificados</span>
+      <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-accent text-sm">check_circle</span> Suporte jurídico dedicado</span>
+    </div>
+  </div>
+</section>
+
+<!-- SEÇÃO: TIPOS DE IMÓVEIS -->
+<section class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  <div class="text-center space-y-3 mb-12">
+    <span class="text-primary-light text-xs font-bold tracking-widest uppercase">CATEGORIAS</span>
+    <h2 class="font-display font-extrabold text-2xl md:text-3xl text-primary">Navegue por Tipo de Imóvel</h2>
+    <p class="text-xs text-muted">Selecione uma categoria para listar todos os imóveis correspondentes.</p>
+  </div>
+
+  <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+    <% types.forEach(type => { 
+      let icon = 'home';
+      if (type.slug === 'apartamento') icon = 'apartment';
+      else if (type.slug === 'casa-de-condominio') icon = 'home_pin';
+      else if (type.slug === 'cobertura') icon = 'domain';
+      else if (type.slug === 'sala-comercial') icon = 'business_center';
+      else if (type.slug === 'terreno') icon = 'landscape';
+    %>
+      <a href="/imoveis?type=<%= type.slug %>" class="bg-white border border-border p-6 rounded-2xl text-center shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition duration-250 group flex flex-col items-center">
+        <div class="bg-slate-100 group-hover:bg-accent group-hover:text-primary text-slate-650 p-4 rounded-full mb-4 transition duration-250 flex items-center justify-center">
+          <span class="material-symbols-outlined text-2xl"><%= icon %></span>
+        </div>
+        <h3 class="font-display font-bold text-sm text-primary group-hover:text-primary-light transition"><%= type.name %></h3>
+        <span class="text-[10px] text-muted block mt-1 font-semibold"><%= type.count %> Imóvel<%= type.count !== 1 ? 'is' : '' %></span>
+      </a>
+    <% }) %>
+  </div>
+</section>
+
+<!-- SEÇÃO: IMÓVEIS EM DESTAQUE -->
+<section class="py-20 bg-slate-50 border-t border-b border-border">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    
+    <div class="flex flex-col sm:flex-row justify-between items-end mb-12">
+      <div class="space-y-3">
+        <span class="text-primary-light text-xs font-bold tracking-widest uppercase">CURADORIA ESPECIAL</span>
+        <h2 class="font-display font-extrabold text-2xl md:text-3xl text-primary">Imóveis em Destaque</h2>
+        <p class="text-xs text-muted">Seleção exclusiva de propriedades selecionadas pelos nossos especialistas de mercado.</p>
+      </div>
+      <a href="/imoveis?is_featured=true" class="bg-white border border-border hover:bg-primary hover:text-white font-bold text-xs px-5 py-3 rounded-xl transition duration-200 mt-4 sm:mt-0 flex items-center shadow-sm">
+        Ver Todos os Destaques
+        <span class="material-symbols-outlined text-xs ml-1.5">arrow_forward</span>
+      </a>
+    </div>
+
+    <!-- Grid de Cards de Produtos -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <% featuredProperties.forEach(property => { %>
+        <%- include('../partials/product-card', { property }) %>
+      <% }) %>
+    </div>
+
+  </div>
+</section>
+
+<!-- SEÇÃO: PROVA SOCIAL & AVALIAÇÕES -->
+<section class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-12 items-center">
+    
+    <!-- Coluna de Título e Métricas -->
+    <div class="space-y-6">
+      <span class="text-primary-light text-xs font-bold tracking-widest uppercase">CONFIANÇA E EXPERIÊNCIA</span>
+      <h2 class="font-display font-extrabold text-3xl text-primary leading-tight">O que dizem os nossos clientes parceiros</h2>
+      <p class="text-xs text-muted leading-relaxed">
+        Nossos corretores são especialistas formados para oferecer total segurança jurídica e clareza comercial em transações imobiliárias de alto nível.
+      </p>
+      
+      <!-- Linha de Números -->
+      <div class="grid grid-cols-2 gap-4 border-t border-border pt-6">
+        <div>
+          <strong class="font-display text-3xl font-extrabold text-primary">12k+</strong>
+          <span class="text-[10px] text-muted uppercase font-bold tracking-wider block mt-1">Imóveis Vendidos</span>
+        </div>
+        <div>
+          <strong class="font-display text-3xl font-extrabold text-primary">98.4%</strong>
+          <span class="text-[10px] text-muted uppercase font-bold tracking-wider block mt-1">Clientes Satisfeitos</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grid de Depoimentos EJS -->
+    <div class="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
+      <% if (reviews && reviews.length > 0) { %>
+        <% reviews.forEach(review => { %>
+          <div class="bg-white border border-border p-6 rounded-2xl shadow-sm flex flex-col justify-between space-y-4">
+            <p class="text-xs text-slate-600 italic leading-relaxed">
+              "<%= review.comment %>"
+            </p>
+            <div class="flex items-center space-x-3 pt-2 border-t border-slate-100">
+              <img class="h-10 w-10 rounded-full object-cover border border-slate-200" 
+                   src="<%= review.customer && review.customer.avatar_url ? review.customer.avatar_url : 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop' %>" 
+                   alt="<%= review.customer ? review.customer.name : 'Cliente' %>">
+              <div>
+                <p class="text-xs font-bold text-primary"><%= review.customer ? review.customer.name : 'Cliente' %></p>
+                <div class="flex items-center mt-0.5 gap-1.5">
+                  <%- include('../partials/review-stars', { rating: review.rating }) %>
+                  <span class="text-[10px] text-muted font-semibold">Avaliou: <%= review.broker ? review.broker.name : 'Corretor' %></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        <% }) %>
+      <% } else { %>
+        <!-- Fallback Depoimento Mock -->
+        <div class="bg-white border border-border p-6 rounded-2xl shadow-sm space-y-4">
+          <p class="text-xs text-slate-600 italic leading-relaxed">
+            "Fui atendido de forma maravilhosa pelo corretor Carlos. Muito solícito, transparente no envio de propostas e tirou todas as minhas dúvidas financeiras sobre amortização SAC."
+          </p>
+          <div class="flex items-center space-x-3">
+            <div class="bg-slate-200 rounded-full h-10 w-10 flex items-center justify-center"><span class="material-symbols-outlined text-slate-400">person</span></div>
+            <div>
+              <p class="text-xs font-bold text-primary">Guilherme Nogueira</p>
+              <%- include('../partials/review-stars', { rating: 5 }) %>
+            </div>
+          </div>
+        </div>
+      <% } %>
+    </div>
+
+  </div>
+</section>
+
+<!-- SEÇÃO: BANNER DE INSCRIÇÃO/LIGAÇÃO (CRO POP-UP DE CAPTURA) -->
+<section class="bg-primary text-white py-16">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
+    <h2 class="font-display font-extrabold text-2xl md:text-3xl">Pronto para encontrar o imóvel dos seus sonhos?</h2>
+    <p class="text-slate-350 text-xs max-w-xl mx-auto leading-relaxed">
+      Fale diretamente com nossa mesa de atendimento exclusiva ou consulte nosso catálogo completo de vendas.
+    </p>
+    <div class="flex flex-col sm:flex-row justify-center gap-4 pt-2">
+      <a href="/imoveis" class="bg-accent hover:bg-amber-600 text-primary font-extrabold px-8 py-4 rounded-xl text-sm transition duration-200 shadow-md">
+        Navegar no Catálogo
+      </a>
+      <a href="https://wa.me/5511999999999" class="bg-slate-800 hover:bg-slate-750 text-white border border-slate-700 font-bold px-8 py-4 rounded-xl text-sm transition duration-200">
+        Falar com Especialista
+      </a>
+    </div>
+  </div>
+</section>

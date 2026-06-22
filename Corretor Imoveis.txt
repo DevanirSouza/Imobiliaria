@@ -1,0 +1,569 @@
+
+Atue como um Desenvolvedor Full Stack Sênior com especialização em 
+arquitetura SaaS, CRO, SEO Técnico e Performance Web.
+
+Sua missão: construir um e-commerce B2C completo, funcional e pronto 
+para produção — para uma loja de Venda de Imóveis Residencias e Comerciais, vendendo 
+em Reais (BRL), público brasileiro, idioma PT-BR.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STACK DEFINITIVA (sem ambiguidade)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+BACKEND
+- Node.js 20 LTS + Express 4
+- Sequelize ORM com SQLite (desenvolvimento)
+  → Preparar para trocar para PostgreSQL apenas mudando 
+    a variável DATABASE_URL no .env
+- Autenticação via JWT (access token 15min + refresh token 7d)
+- Bcrypt para hash de senhas
+- Nodemailer para emails transacionais
+
+FRONTEND (server-side rendering + progressive enhancement)
+- Template engine: EJS
+- Tailwind CSS via CDN (producao: via PostCSS com purge)
+- Vanilla JavaScript ES6+ (sem framework — performance first)
+- Fetch API para requisições assíncronas (busca, carrinho, CEP)
+
+TOOLING
+- Nodemon (dev)
+- dotenv
+- Helmet, express-rate-limit, express-validator
+- Morgan (logs)
+- Multer (upload de imagens)
+- Sharp (redimensionamento e compressão de imagens)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ESTRUTURA DE PASTAS OBRIGATÓRIA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+/
+├── src/
+│   ├── config/
+│   │   ├── database.js       # config Sequelize + sync
+│   │   └── email.js          # config Nodemailer
+│   ├── controllers/
+│   │   ├── authController.js
+│   │   ├── productController.js
+│   │   ├── cartController.js
+│   │   ├── checkoutController.js
+│   │   ├── orderController.js
+│   │   └── adminController.js
+│   ├── middlewares/
+│   │   ├── auth.js           # verifyJWT, requireAdmin
+│   │   ├── validate.js       # express-validator chains
+│   │   └── upload.js         # Multer + Sharp pipeline
+│   ├── models/
+│   │   ├── User.js
+│   │   ├── Product.js
+│   │   ├── Category.js
+│   │   ├── Order.js
+│   │   ├── OrderItem.js
+│   │   ├── Coupon.js
+│   │   └── Review.js
+│   ├── routes/
+│   │   ├── auth.js
+│   │   ├── products.js
+│   │   ├── cart.js
+│   │   ├── checkout.js
+│   │   ├── orders.js
+│   │   └── admin.js
+│   ├── services/
+│   │   ├── cartService.js    # lógica de carrinho (localStorage sync)
+│   │   ├── couponService.js  # validação e aplicação de cupons
+│   │   ├── cepService.js     # consulta ViaCEP API
+│   │   └── emailService.js   # templates de email
+│   └── app.js                # setup Express
+├── views/
+│   ├── layouts/
+│   │   ├── main.ejs          # layout base com nav, footer, GTM
+│   │   └── admin.ejs         # layout do painel
+│   ├── pages/
+│   │   ├── home.ejs
+│   │   ├── catalog.ejs
+│   │   ├── product.ejs
+│   │   ├── cart.ejs
+│   │   ├── checkout.ejs
+│   │   ├── order-success.ejs
+│   │   ├── login.ejs
+│   │   ├── register.ejs
+│   │   └── blog/
+│   │       ├── index.ejs
+│   │       └── post.ejs
+│   ├── admin/
+│   │   ├── dashboard.ejs
+│   │   ├── products.ejs
+│   │   ├── orders.ejs
+│   │   ├── customers.ejs
+│   │   └── coupons.ejs
+│   └── partials/
+│       ├── navbar.ejs
+│       ├── footer.ejs
+│       ├── product-card.ejs
+│       ├── review-stars.ejs
+│       └── cookie-banner.ejs
+├── public/
+│   ├── css/
+│   │   └── app.css           # estilos customizados + Tailwind overrides
+│   ├── js/
+│   │   ├── cart.js           # carrinho via localStorage + sync API
+│   │   ├── countdown.js      # timer de urgência
+│   │   ├── search.js         # busca instantânea com debounce
+│   │   └── pwa.js            # registro do service worker
+│   └── uploads/              # imagens de produtos (gerenciadas pelo Multer)
+├── database/
+│   └── seeders/
+│       └── seed.js           # dados iniciais: 20 produtos, categorias, admin
+├── server.js                 # entry point
+├── Dockerfile
+├── docker-compose.yml
+├── .env.example
+├── package.json
+└── .gitignore
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SCHEMA DO BANCO DE DADOS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+User: id, name, email (unique), password_hash, role (customer|admin),
+      phone, created_at
+
+Category: id, name, slug (unique), image_url, description
+
+Product: id, name, slug (unique), description, price, 
+         compare_price (preço riscado), stock, sku,
+         category_id (FK), images (JSON array de URLs),
+         weight_kg, is_featured, is_active,
+         meta_title, meta_description, created_at
+
+Order: id, user_id (FK, nullable para guest checkout), 
+       status (pending|paid|shipped|delivered|cancelled),
+       subtotal, discount, shipping_cost, total,
+       payment_method, payment_status,
+       shipping_name, shipping_email, shipping_phone,
+       shipping_zip, shipping_address, shipping_city, 
+       shipping_state, created_at
+
+OrderItem: id, order_id (FK), product_id (FK), 
+           quantity, unit_price, total_price
+
+Coupon: id, code (unique), type (percent|fixed), value,
+        min_order_value, max_uses, used_count,
+        expires_at, is_active
+
+Review: id, product_id (FK), user_id (FK), rating (1-5),
+        comment, is_approved, created_at
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ROTAS DA API (JSON) — necessárias para JS assíncrono
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+POST   /api/auth/login
+POST   /api/auth/register
+POST   /api/auth/refresh
+
+GET    /api/products?q=&category=&min=&max=&sort=&page=
+GET    /api/products/:slug
+
+POST   /api/cart/validate          # valida itens (estoque atual)
+POST   /api/coupons/validate       # valida cupom e retorna desconto
+GET    /api/cep/:cep               # proxy ViaCEP → retorna endereço
+
+POST   /api/orders                 # cria pedido (checkout)
+GET    /api/orders/:id             # detalhes do pedido (auth)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+FUNCIONALIDADES — DETALHADAS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+CARRINHO
+- Salvo em localStorage como JSON array
+- Sincronizado com o servidor apenas no checkout
+- Ícone com badge de quantidade no navbar
+- Drawer lateral (slide-in) no desktop
+- Página /carrinho completa no mobile
+- Suporte a alteração de quantidade e remoção
+
+CHECKOUT (single-page, sem redirecionamentos)
+Etapa 1 — Identificação: Nome, Email, Telefone
+Etapa 2 — Entrega: CEP (autocompletar via ViaCEP), 
+           Endereço, Número, Complemento, Cidade, Estado
+Etapa 3 — Pagamento: 
+  - Cartão de crédito (formulário com máscara, validação Luhn)
+  - PIX (exibir QR code placeholder + chave)
+  - Boleto (exibir código de barras placeholder)
+Etapa 4 — Confirmação: resumo completo, botão finalizar
+Preparar integração: variáveis de ambiente para Mercado Pago 
+(MP_ACCESS_TOKEN, MP_PUBLIC_KEY) sem implementar SDK agora.
+
+PÁGINA DE PRODUTO
+- Galeria com thumbnail e zoom no hover (CSS)
+- Seletor de variantes (tamanho/cor) se aplicável
+- Badge "Mais vendido" / "Novidade" / "% OFF"
+- Contador de estoque: "Restam X unidades" (quando < 10)
+- Timer de urgência: "Oferta termina em HH:MM:SS" 
+  (configurável via data-attribute, resetar a cada 24h por IP)
+- Prova social: "X pessoas compraram nas últimas 24h" 
+  (número aleatório entre 8-47, seed por produto)
+- Seção de avaliações com estrelas, filtro por nota, 
+  formulário para nova avaliação (requer login)
+- Produtos relacionados (mesma categoria, 4 cards)
+- Seção "Comprados juntos" (cross-sell, configurável no admin)
+
+GATILHOS DE CRO (Conversion Rate Optimization)
+- Popup de saída: captura email com oferta de 10% OFF 
+  (ativado por mouseout no topo da página, 1x por sessão)
+- Sticky bar no mobile: "Comprar agora — R$ X,XX"
+- WhatsApp floating button (número configurável via .env)
+- Notificação de venda recente (toast canto inferior esquerdo):
+  "João de SP acabou de comprar [produto]" — simulado com 
+  pool de 20 nomes/cidades, intervalo de 90-180s
+
+WISHLIST
+- Salva em localStorage (não requer login)
+- Ícone de coração nos cards e na página de produto
+- Página /favoritos listando os itens salvos
+
+SEO
+- <title> e <meta description> únicos por página (vindo do banco)
+- Open Graph e Twitter Cards em todas as páginas
+- JSON-LD Schema.org: Product, BreadcrumbList, Organization
+- Sitemap.xml gerado dinamicamente na rota GET /sitemap.xml
+- Robots.txt servido em GET /robots.txt
+- URLs canônicas com <link rel="canonical">
+- Imagens com alt text descritivo
+- Heading hierarchy correto (um H1 por página)
+
+PERFORMANCE
+- Imagens: Sharp gera versão WebP e JPEG para fallback
+  <picture> tag com srcset e sizes corretos
+- CSS: Tailwind com PurgeCSS no build de produção
+- JS: módulos carregados com defer ou async
+- Lazy loading nativo: loading="lazy" em imagens fora do viewport
+- Compressão gzip via middleware compression do Express
+- Cache-Control headers em assets estáticos
+
+BLOG (SEO de conteúdo)
+Modelo Post: id, title, slug, content (HTML), excerpt,
+             cover_image, author_id (FK User), 
+             meta_title, meta_description,
+             published_at, is_published
+Rota: GET /blog, GET /blog/:slug
+Admin: CRUD de posts no painel
+
+SEGURANÇA
+- Helmet com CSP configurado
+- Rate limit: 100 req/15min geral, 10 req/15min em /api/auth
+- express-validator em todas as rotas POST/PUT
+- SQL Injection: Sequelize ORM com parameterized queries
+- XSS: sanitização de inputs + Content-Security-Policy
+- CSRF: token por sessão em formulários de mudança de estado
+- Uploads: validação de MIME type real (não só extensão)
+
+LGPD
+- Banner de cookies com três opções: 
+  Aceitar todos / Somente essenciais / Configurar
+- Preferências salvas em cookie lgpd_consent (1 ano)
+- Scripts de analytics carregados SOMENTE após consentimento
+- Página /privacidade com política completa
+- Página /termos com termos de uso completos
+
+ANALYTICS (carregamento condicional pós-consentimento LGPD)
+- Google Analytics 4: variável GA_MEASUREMENT_ID no .env
+- Google Tag Manager: variável GTM_ID no .env
+- Meta Pixel: variável META_PIXEL_ID no .env
+- Eventos rastreados: page_view, view_item, add_to_cart,
+  begin_checkout, purchase
+
+PWA
+- manifest.json com ícones 192x192 e 512x512 (SVG placeholder)
+- Service Worker com estratégia Cache First para assets estáticos
+  e Network First para páginas HTML
+- Offline fallback page
+
+PAINEL ADMINISTRATIVO (/admin — requer role: admin)
+Dashboard: 
+  - Receita total (hoje / 7 dias / 30 dias)
+  - Total de pedidos e ticket médio
+  - Produtos com estoque baixo (< 5 unidades)
+  - Últimos 5 pedidos
+
+Produtos: listar, criar, editar, deletar (soft delete), 
+          upload de múltiplas imagens
+
+Pedidos: listar com filtro por status, ver detalhes,
+         atualizar status (com envio de email ao cliente)
+
+Clientes: listar, ver histórico de pedidos
+
+Cupons: criar, listar, ativar/desativar
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+DESIGN SYSTEM
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Paleta de cores (definir como variáveis CSS + configurar no 
+tailwind.config.js):
+  --primary: #0F172A      (azul muito escuro / quase preto)
+  --primary-light: #1E40AF (azul)
+  --accent: #F59E0B        (âmbar / dourado — CTAs)
+  --surface: #F8FAFC       (fundo geral)
+  --surface-alt: #FFFFFF   (cards)
+  --text: #0F172A
+  --text-muted: #64748B
+  --border: #E2E8F0
+  --success: #10B981
+  --danger: #EF4444
+
+Tipografia (Google Fonts):
+  Display: "Plus Jakarta Sans" (700, 800)
+  Body: "Inter" (400, 500)
+
+Espaçamento: seguir escala Tailwind padrão (4, 8, 12, 16...)
+
+Componentes obrigatórios (criar como partials EJS reutilizáveis):
+  - product-card (imagem, nome, preço, compare_price, CTA)
+  - badge (variações: sale, new, hot)
+  - rating-stars (renderiza de 1 a 5, aceita decimais)
+  - alert (success, error, warning, info)
+  - modal (base reutilizável)
+  - pagination
+  - breadcrumb
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ARQUIVOS DE CONFIGURAÇÃO OBRIGATÓRIOS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+.env.example deve conter:
+  NODE_ENV=development
+  PORT=3000
+  DATABASE_URL=./database/dev.sqlite
+  JWT_SECRET=troque_por_string_aleatoria_256bits
+  JWT_REFRESH_SECRET=troque_por_string_diferente
+  SESSION_SECRET=troque_por_string_aleatoria
+  
+  SMTP_HOST=smtp.gmail.com
+  SMTP_PORT=587
+  SMTP_USER=
+  SMTP_PASS=
+  EMAIL_FROM=noreply@minhaloja.com.br
+  
+  MP_ACCESS_TOKEN=
+  MP_PUBLIC_KEY=
+  
+  GA_MEASUREMENT_ID=
+  GTM_ID=
+  META_PIXEL_ID=
+  
+  WHATSAPP_NUMBER=5511999999999
+  STORE_NAME=Minha Loja
+  STORE_URL=https://minhaloja.com.br
+
+Dockerfile: Node 20 Alpine, multi-stage build, 
+            usuário não-root, porta 3000 exposta
+
+docker-compose.yml: serviço app + volume para uploads e SQLite
+
+package.json: scripts obrigatórios:
+  "start": "node server.js"
+  "dev": "nodemon server.js"
+  "build:css": "tailwindcss -i ./public/css/input.css -o ./public/css/app.css --minify"
+  "seed": "node database/seeders/seed.js"
+  "docker:up": "docker-compose up --build"
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SEED OBRIGATÓRIO
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+O arquivo seed.js deve criar:
+- 1 usuário admin (admin@loja.com / admin123 — alterar em produção)
+- 5 categorias com slugs
+- 20 produtos distribuídos entre as categorias,
+  com preços variados, estoque variado, e 2-3 produtos 
+  com compare_price para mostrar desconto
+- 2 cupons: BEMVINDO10 (10% OFF, sem mínimo) e 
+            FRETE20 (R$20 OFF, pedido mínimo R$150)
+- 10 avaliações distribuídas entre produtos
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+REGRAS ABSOLUTAS DE ENTREGA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. ZERO placeholders. Proibido: "// TODO", "// implemente aqui",
+   "// adicione sua lógica", "etc.", "..."
+2. Todo arquivo listado na estrutura de pastas deve ser entregue
+   com conteúdo completo e funcional
+3. O projeto deve rodar com apenas 3 comandos:
+   git clone → npm install → npm run seed → npm run dev
+4. Todas as rotas devem retornar respostas coerentes
+   (sem crash em caso de dados ausentes)
+5. O painel admin deve ser acessível em /admin após login
+   com as credenciais do seed
+6. As validações de formulário devem funcionar tanto no 
+   frontend (HTML5 + JS) quanto no backend (express-validator)
+7. Erros devem ser tratados com páginas de erro personalizadas
+   (404.ejs, 500.ejs) e não com stack traces expostos
+8. Imagens devem ter fallback: se não houver upload, 
+   usar placeholder via picsum.photos
+prompt_site_cloude_ia.txt
+Exibindo prompt_site_cloude_ia.txt…Página carregada.
+Filtro de tópicosFiltro de tópicosFiltro de tópicos
+Todos os temas
+Comunidade do Curso
+Material
+book
+Grupo WhatsApp
+Item postado: 28 de mai.
+Inteligência Artificial
+Material
+book
+Introdução à Inteligência Artificial e Seus Modelos
+Item postado: 28 de mai.
+Material
+book
+Inteligência artificial: o que é, história e definição
+Item postado: 28 de mai.
+Atividade
+assignment
+Atividade - Debate: Como a IA já impacta nosso dia a dia?
+Sem data de entrega
+Material
+book
+Links
+Item postado: 28 de mai.
+Introdução Inteligências Artificiais Generativas Aplicadas à Programação: ChatGPT
+Material
+book
+Inteligências Artificiais Generativas Aplicadas à Programação: ChatGPT
+Última edição: 1 de jun.
+Material
+book
+Machine Learning Explicado
+Item postado: 1 de jun.
+Atividade
+assignment
+Atividade - Machine Learning
+Sem data de entrega
+Material
+book
+Criando um machine learning do zero
+Última edição: 3 de jun.
+Atividade
+assignment
+Atividade de Machine Learning: Prevendo Preços de Carros Usados
+comment
+2
+2 comentários
+Sem data de entrega
+Introdução à Programação com Python
+Material
+book
+Introdução à Programação com Python
+Item postado: 15 de jun.
+Material
+book
+Aula 1: Operadores, Palavras Reservadas e Identação em Python
+Item postado: 9 de jun.
+Material
+book
+Aula 2: Tipos de Variáveis e Atribuição de Valores Utilizando Operadores
+Item postado: 11 de jun.
+Material
+book
+Aula 3: Operadores de Tipos Compostos - Listas, Tuplas e Dicionários
+Item postado: 11 de jun.
+Atividades
+Atividade
+assignment
+Criar um site com Google Antigravity
+Sem data de entrega
+Item postado: 10:57 (editado: 19:16)
+Atribuído
+Atue como um Desenvolvedor Full-Stack Sênior e Especialista em UI/UX. Sua missão é criar um site de e-commerce completo, moderno, focado em alta conversão e performance, pronto para produção. O projeto deve ser estruturado de forma limpa para ser publicado diretamente na plataforma Render.
+
+Considere as seguintes especificações técnicas e de negócios:
+
+### 1. Arquitetura e Stack Tecnológica
+*   **Frontend:** HTML5, CSS3 avançado (ou Tailwind CSS via CDN para estilização moderna e responsiva) e JavaScript Vanilla (ES6+).
+*   **Backend:** Node.js com Express (ou Python com Flask/FastAPI), estruturado de forma modular (separação de rotas, controladores e visões/serviços).
+*   **Banco de Dados:** Simulação em memória (Array de objetos) ou integração simples com MongoDB/SQLite para persistência de dados.
+*   **Pronto para o Render:** O projeto deve incluir um arquivo `package.json` (ou `requirements.txt` se for Python) perfeitamente configurado com os scripts de inicialização corretos (`npm start` ou comando gunicorn), e ler a porta dinamicamente usando a variável de ambiente (ex: `process.env.PORT || 3000`).
+
+### 2. Estética e UI/UX (Atração de Consumidores)
+*   **Design System:** Visual minimalista, moderno e premium. Use uma paleta de cores harmoniosa (ex: Azul escuro/Grafite para confiança, Branco/Cinza claro para fundo, e uma cor de destaque vibrante como Laranja ou Esmeralda para Call-to-Actions).
+*   **Responsividade:** Design Mobile-First absoluto. O site precisa ser perfeito em smartphones, tablets e desktops.
+*   **Elementos Visuais:**
+    *   Hero Section impactante com título persuasivo e botão de ação (CTA) claro.
+    *   Cards de produtos limpos, com imagens responsivas, preço em destaque, selos de desconto e botão "Adicionar ao Carrinho".
+    *   Tipografia legível (ex: Inter ou Montserrat via Google Fonts).
+    *   Animações suaves de micro-interação (hover em botões e transição de carregamento).
+
+### 3. Funcionalidades Essenciais (Conversão e Venda)
+*   **Catálogo Dinâmico:** Listagem de produtos com filtros funcionais por categoria e ordenação por preço.
+*   **Carrinho de Compras Interativo:** Sistema via JavaScript para adicionar, remover, alterar quantidade e calcular o valor total em tempo real (com persistência no LocalStorage).
+*   **Checkout Simulado:** Tela de finalização de compra intuitiva, com formulário de dados de envio, resumo do pedido e validação de campos.
+*   **Seção de Gatilhos Mentais:** Inclusão de prova social (avaliações de clientes), selos de segurança no rodapé e seção de FAQ sanando principais dúvidas.
+
+### 4. O que você deve entregar:
+1.  **Estrutura de Pastas:** Mostre a árvore de diretórios do projeto.
+2.  **Arquivos de Configuração:** O arquivo de dependências e variáveis de ambiente necessário para o deploy no Render.
+3.  **Código Fonte Completo:** Todo o código do Backend e Frontend, sem omissões ou placeholders ("coloque seu código aqui"). Quero o código pronto para ser copiado, colado e executado.
+4.  **Guia de Deploy rápido:** Um passo a passo de 3 linhas explicando como subir essa estrutura para o GitHub e conectar ao Render.
+Google Antigravity
+https://antigravity.google/
+
+prompt_site_gpt.txt
+Texto
+
+prompt_site_cloude_ia.txt
+Texto
+
+Atividade
+assignment
+Atividade 1 - Introdução à linguagem Python
+comment
+1
+1 comentário
+Sem data de entrega
+LLMs COM LANGCHAIN
+Material
+book
+LLMs com LangChain
+Item postado: 12 de jun.
+Material
+book
+FUNCIONAMENTO DE LLMs
+Item postado: 12 de jun.
+Material
+book
+LLMs - Introdução ao LangChain e Hugging Face
+Última edição: 15 de jun.
+Material
+book
+Transcrição e compreensão de vídeos
+Item postado: 15 de jun.
+Material
+book
+Gerar Imagem Hugginface
+Item postado: 15 de jun.
+Material
+book
+ChatBot com API Gemini
+Última edição: 16 de jun.
+Criando um Chat Inteligentes com a API do Gemini
+Material
+book
+Projeto_02 - Analise de Imagem
+Última edição: Ontem
+Material
+book
+Chat Bot. com personalidade
+Item postado: Ontem
+Material
+book
+ChatBot com Voz - Astrologia (Gemini)
+Última edição: Ontem
+Material
+book
+Super assistente Virtual
+Item postado: Ontem

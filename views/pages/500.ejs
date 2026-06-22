@@ -1,0 +1,25 @@
+<div class="max-w-2xl mx-auto my-16 px-4 text-center space-y-6">
+  <div class="bg-danger/10 text-danger p-5 rounded-full inline-flex items-center justify-center">
+    <span class="material-symbols-outlined text-6xl select-none">report</span>
+  </div>
+  
+  <div class="space-y-2">
+    <h2 class="font-display font-extrabold text-3xl text-primary">Erro Interno do Servidor</h2>
+    <p class="text-xs text-muted leading-relaxed max-w-md mx-auto">
+      Desculpe, ocorreu uma instabilidade em nossos servidores. Nossa equipe técnica já foi notificada para corrigir o problema o quanto antes.
+    </p>
+  </div>
+
+  <% if (typeof error !== 'undefined' && error.stack) { %>
+    <div class="text-left bg-slate-900 text-slate-300 p-6 rounded-2xl overflow-x-auto font-mono text-[10px] leading-relaxed shadow-inner max-h-72">
+      <strong class="text-red-400 block mb-2"><%= error.message %></strong>
+      <pre><%= error.stack %></pre>
+    </div>
+  <% } %>
+
+  <div class="pt-4">
+    <a href="/" class="bg-primary hover:bg-slate-800 text-white font-bold px-6 py-3.5 rounded-xl text-xs transition shadow-sm inline-block">
+      Voltar para Início
+    </a>
+  </div>
+</div>

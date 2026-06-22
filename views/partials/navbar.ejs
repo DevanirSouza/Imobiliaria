@@ -1,0 +1,165 @@
+<!-- Header / Navbar Principal -->
+<header class="bg-primary text-white sticky top-0 z-50 shadow-md">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-20">
+      
+      <!-- Logo da Imobiliária -->
+      <div class="flex-shrink-0">
+        <a href="/" class="flex items-center space-x-2 group">
+          <span class="material-symbols-outlined text-accent text-3xl group-hover:scale-110 transition duration-300">real_estate_agent</span>
+          <span class="font-display font-extrabold text-xl tracking-tight bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent">
+            PREMIUM REAL ESTATE
+          </span>
+        </a>
+      </div>
+
+      <!-- Links Principais (Desktop) -->
+      <nav class="hidden md:flex space-x-8 text-sm font-semibold tracking-wide">
+        <a href="/" class="hover:text-accent transition duration-200">Início</a>
+        <a href="/imoveis" class="hover:text-accent transition duration-200">Buscar Imóveis</a>
+        <a href="/favoritos" class="hover:text-accent transition duration-200">Meus Favoritos</a>
+      </nav>
+
+      <!-- Botões de Ação e Login (Desktop) -->
+      <div class="hidden md:flex items-center space-x-6">
+        <!-- Ícone Favoritos (Drawer Trigger) -->
+        <button id="cart-drawer-trigger" class="relative p-2 hover:text-accent transition group" aria-label="Abrir Lista de Interesse">
+          <span class="material-symbols-outlined text-2xl group-hover:scale-105 transition">favorite</span>
+          <span id="cart-badge" class="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white transform translate-x-1/2 -translate-y-1/2 bg-accent rounded-full scale-90 opacity-0 transition duration-300">0</span>
+        </button>
+
+        <!-- Login / Área Logada -->
+        <% if (user) { %>
+          <div class="flex items-center space-x-4">
+            <% if (user.role === 'admin' || user.role === 'broker') { %>
+              <a href="/admin" class="bg-accent hover:bg-amber-600 text-primary font-bold px-4 py-2 rounded-lg text-xs tracking-wider uppercase transition shadow-md">
+                Painel Admin
+              </a>
+            <% } else { %>
+              <span class="text-xs text-slate-300">Olá, <strong><%= user.name.split(' ')[0] %></strong></span>
+            <% } %>
+            <a href="/logout" class="text-slate-400 hover:text-white transition text-xs font-semibold">Sair</a>
+          </div>
+        <% } else { %>
+          <a href="/login" class="text-slate-300 hover:text-white hover:underline transition text-sm font-semibold">Entrar</a>
+          <a href="/register" class="bg-accent hover:bg-amber-600 text-primary font-bold px-5 py-2.5 rounded-lg text-xs tracking-wider uppercase transition shadow-lg">
+            Cadastrar-se
+          </a>
+        <% } %>
+      </div>
+
+      <!-- Hamburguer Menu (Mobile) -->
+      <div class="flex md:hidden items-center space-x-4">
+        <!-- Ícone Favoritos Mobile -->
+        <button id="cart-drawer-trigger-mobile" class="relative p-2 hover:text-accent transition" aria-label="Abrir Lista de Interesse">
+          <span class="material-symbols-outlined text-2xl">favorite</span>
+          <span id="cart-badge-mobile" class="absolute top-0 right-0 inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-bold leading-none text-white transform translate-x-1/2 -translate-y-1/2 bg-accent rounded-full scale-90 opacity-0 transition">0</span>
+        </button>
+        
+        <button id="mobile-menu-trigger" class="text-slate-300 hover:text-white focus:outline-none" aria-label="Menu principal">
+          <span class="material-symbols-outlined text-3xl">menu</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Menu Responsivo Mobile -->
+  <div id="mobile-menu" class="hidden md:hidden border-t border-slate-800 bg-primary-dark transition duration-300 ease-in-out px-4 pt-2 pb-6 space-y-2">
+    <a href="/" class="block px-3 py-2 rounded-md text-base font-medium hover:bg-slate-850 transition">Início</a>
+    <a href="/imoveis" class="block px-3 py-2 rounded-md text-base font-medium hover:bg-slate-850 transition">Buscar Imóveis</a>
+    <a href="/favoritos" class="block px-3 py-2 rounded-md text-base font-medium hover:bg-slate-850 transition">Meus Favoritos</a>
+    <div class="h-px bg-slate-800 my-4"></div>
+    <% if (user) { %>
+      <% if (user.role === 'admin' || user.role === 'broker') { %>
+        <a href="/admin" class="block px-3 py-2 rounded-md text-base font-medium bg-accent text-primary font-bold text-center">Painel Administrativo</a>
+      <% } %>
+      <div class="text-center text-xs text-slate-400 mt-2">Logado como: <%= user.email %></div>
+      <a href="/logout" class="block px-3 py-2 text-center text-danger hover:bg-slate-850 rounded-md font-semibold text-sm transition">Sair da Conta</a>
+    <% } else { %>
+      <a href="/login" class="block w-full text-center px-3 py-2 rounded-md text-base font-medium hover:bg-slate-850 transition">Entrar</a>
+      <a href="/register" class="block w-full text-center bg-accent text-primary font-bold px-3 py-3 rounded-md text-base transition">Cadastrar-se</a>
+    <% } %>
+  </div>
+</header>
+
+<!-- Drawer Lateral da "Lista de Interesse" (Carrinho de Imóveis) -->
+<div id="cart-drawer-overlay" class="fixed inset-0 bg-black/50 z-50 opacity-0 pointer-events-none transition duration-300"></div>
+
+<div id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl z-50 translate-x-full transition duration-350 ease-in-out flex flex-col justify-between overflow-hidden">
+  <!-- Topo do Drawer -->
+  <div class="p-6 border-b border-border flex items-center justify-between bg-primary text-white">
+    <div class="flex items-center space-x-2">
+      <span class="material-symbols-outlined text-accent">favorite</span>
+      <h3 class="font-display font-bold text-lg">Lista de Interesse</h3>
+    </div>
+    <button id="cart-drawer-close" class="hover:text-accent transition flex items-center" aria-label="Fechar">
+      <span class="material-symbols-outlined text-2xl">close</span>
+    </button>
+  </div>
+
+  <!-- Corpo do Drawer (Itens Favoritos) -->
+  <div id="drawer-items-container" class="flex-grow p-6 overflow-y-auto space-y-4">
+    <!-- Renderizado dinamicamente via JS -->
+    <div class="text-center py-12 text-muted">
+      <span class="material-symbols-outlined text-5xl mb-2 opacity-30">heart_broken</span>
+      <p class="text-sm">Sua lista está vazia.</p>
+      <p class="text-xs mt-1">Favorite imóveis no catálogo para adicioná-los aqui!</p>
+    </div>
+  </div>
+
+  <!-- Ações no Rodapé do Drawer -->
+  <div class="p-6 border-t border-border bg-slate-50 space-y-3">
+    <div class="flex justify-between items-center text-sm font-semibold text-primary">
+      <span>Total selecionado:</span>
+      <span id="drawer-total-count">0 Imóveis</span>
+    </div>
+    <a href="/favoritos" class="block w-full bg-primary hover:bg-slate-800 text-white text-center py-3.5 rounded-lg font-bold text-sm shadow-md transition">
+      Prosseguir com Interesse (Agendar/Proposta)
+    </a>
+    <button id="clear-drawer-btn" class="w-full text-center text-xs text-muted hover:text-danger underline transition">
+      Limpar todos os favoritos
+    </button>
+  </div>
+</div>
+
+<script>
+  // Controle de ativação do menu mobile e do drawer de favoritos
+  document.addEventListener('DOMContentLoaded', () => {
+    const mobileMenuTrigger = document.getElementById('mobile-menu-trigger');
+    const mobileMenu = document.getElementById('mobile-menu');
+    
+    if (mobileMenuTrigger && mobileMenu) {
+      mobileMenuTrigger.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+      });
+    }
+
+    const drawerOverlay = document.getElementById('cart-drawer-overlay');
+    const drawer = document.getElementById('cart-drawer');
+    const closeDrawerBtn = document.getElementById('cart-drawer-close');
+    const triggerDesktop = document.getElementById('cart-drawer-trigger');
+    const triggerMobile = document.getElementById('cart-drawer-trigger-mobile');
+
+    const openDrawer = () => {
+      drawerOverlay.classList.remove('pointer-events-none', 'opacity-0');
+      drawerOverlay.classList.add('opacity-100');
+      drawer.classList.remove('translate-x-full');
+      // Recarrega os itens do carrinho no drawer
+      if (window.CartSystem && typeof window.CartSystem.renderDrawer === 'function') {
+        window.CartSystem.renderDrawer();
+      }
+    };
+
+    const closeDrawer = () => {
+      drawerOverlay.classList.remove('opacity-100');
+      drawerOverlay.classList.add('opacity-0', 'pointer-events-none');
+      drawer.classList.add('translate-x-full');
+    };
+
+    if (triggerDesktop) triggerDesktop.addEventListener('click', openDrawer);
+    if (triggerMobile) triggerMobile.addEventListener('click', openDrawer);
+    if (closeDrawerBtn) closeDrawerBtn.addEventListener('click', closeDrawer);
+    if (drawerOverlay) drawerOverlay.addEventListener('click', closeDrawer);
+  });
+</script>
